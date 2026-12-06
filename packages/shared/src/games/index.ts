@@ -1,9 +1,10 @@
 import type { GameInfo, GameModule } from '../types';
 import { shampoo } from './shampoo';
 import { bomb } from './bomb';
+import { ers } from './ers';
 
 // Adding a game: new folder under games/, then one line here.
-const modules: GameModule<any, any, any>[] = [shampoo, bomb];
+const modules: GameModule<any, any, any>[] = [shampoo, bomb, ers];
 
 export const games: Record<string, GameModule<any, any, any>> = Object.fromEntries(modules.map((m) => [m.id, m]));
 

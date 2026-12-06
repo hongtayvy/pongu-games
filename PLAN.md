@@ -14,7 +14,8 @@ Branch per phase, local commits only, no push. `/clear` between phases.
 
 ## Later phases
 - [x] 2 Bomb (branch phase-2-bomb)
-- [ ] 3 Egyptian Rat Screw, Speed, Super Speed (real-time: first action wins)
+- [x] 3a Egyptian Rat Screw (branch phase-3-ers)
+- [ ] 3b Speed, Super Speed (real-time: first action wins)
 - [ ] 4 Horse Race, Eights, Rainbow, Flip Cup
 - [ ] 5 Port Super Flawed, Letter Drop
 - [ ] Host-screen mode (Jackbox style)
@@ -34,3 +35,8 @@ Branch per phase, local commits only, no push. `/clear` between phases.
 - Bomb: any bomb (even out of turn) beats any bomb; four 2s count. A bomb that would empty your hand is refused.
 - Bomb: with wild 3s, the weakest legal reading of the cards is used; a non-bomb reading is preferred.
 - Bomb: 2-5 players, whole deck dealt round-robin (uneven hands with 3 or 5 players).
+- ERS: only doubles and sandwiches are slappable (sandwich is an option). Pile shows its top 3 cards.
+- ERS: face-card challenge: payer takes the pile if the answerer flips no face card in time; payer then leads. A slap wins the pile over any challenge.
+- ERS: a player at 0 cards is out for good (cannot slap), except that they get cards back if they win a pending challenge.
+- ERS: slaps carry the version the client saw; a slap that arrives after someone else's good slap is 'too late' and costs nothing. A slap on a stale non-slap pile is a normal bad slap.
+- ERS: bad slap cards go under the pile; 2-6 players; the first player is player 1.
