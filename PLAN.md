@@ -15,7 +15,7 @@ Branch per phase, local commits only, no push. `/clear` between phases.
 ## Later phases
 - [x] 2 Bomb (branch phase-2-bomb)
 - [x] 3a Egyptian Rat Screw (branch phase-3-ers)
-- [ ] 3b Speed, Super Speed (real-time: first action wins)
+- [x] 3b Speed, Super Speed (branch phase-3b-speed, off phase-3-ers)
 - [ ] 4 Horse Race, Eights, Rainbow, Flip Cup
 - [ ] 5 Port Super Flawed, Letter Drop
 - [ ] Host-screen mode (Jackbox style)
@@ -40,3 +40,8 @@ Branch per phase, local commits only, no push. `/clear` between phases.
 - ERS: a player at 0 cards is out for good (cannot slap), except that they get cards back if they win a pending challenge.
 - ERS: slaps carry the version the client saw; a slap that arrives after someone else's good slap is 'too late' and costs nothing. A slap on a stale non-slap pile is a normal bad slap.
 - ERS: bad slap cards go under the pile; 2-6 players; the first player is player 1.
+- Speed: 2 players only. 26 cards each: the first card (Super Speed: first 2) opens the middle, 5 go to hand, the rest is the draw pile. Pile i comes from player i % 2.
+- Speed: no turns; a play needs a card one rank off the top of a middle pile (ace is next to both K and 2). After a play you draw back up to 5.
+- Speed: 'Stuck' is only accepted if you really have no play. Any play clears both stuck flags. When both are stuck, each flips their draw pile's top card onto their share of the middle (hand card if the draw pile is empty).
+- Super Speed: 4 middle piles, each flips 2 (player A: piles 0 and 2, B: 1 and 3). 'First to have 4 cards left' is read as: first to have 4 or fewer cards (hand plus draw) wins. Speed wins at 0.
+- Speed: two plays racing for the same pile are settled by server arrival order; the loser gets an error and keeps the card.
