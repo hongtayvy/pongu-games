@@ -1,5 +1,6 @@
 import type { ComponentType } from 'react';
 import { ShampooBoard } from './ShampooBoard';
+import { BombBoard } from './BombBoard';
 
 export interface BoardProps {
   view: any;
@@ -9,4 +10,5 @@ export interface BoardProps {
 // Adding a game's UI: one line here.
 export const boards: Record<string, ComponentType<BoardProps>> = {
   shampoo: ShampooBoard as ComponentType<BoardProps>,
+  bomb: BombBoard as ComponentType<BoardProps>,
 };

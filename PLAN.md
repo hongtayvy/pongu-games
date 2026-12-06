@@ -13,7 +13,7 @@ Branch per phase, local commits only, no push. `/clear` between phases.
 - [x] typecheck + tests + build green, commit
 
 ## Later phases
-- [ ] 2 Bomb
+- [x] 2 Bomb (branch phase-2-bomb)
 - [ ] 3 Egyptian Rat Screw, Speed, Super Speed (real-time: first action wins)
 - [ ] 4 Horse Race, Eights, Rainbow, Flip Cup
 - [ ] 5 Port Super Flawed, Letter Drop
@@ -28,3 +28,9 @@ Branch per phase, local commits only, no push. `/clear` between phases.
 - Face-down card that fails: revealed, goes onto the pile, player picks up the whole pile.
 - Deployment target (Render + Cloudflare like super_flawed) not decided.
 - ccusage is not installed; baseline not recorded.
+- Bomb: 2 is high, 3 low, suit order C < D < H < S. Straights run 3..A (no 2, no wrap) and must be one suit.
+- Bomb: "run of pairs" = 3+ consecutive ranks, two cards each; the brief's "suited" is not enforceable with one deck, so no suit rule.
+- Bomb: when a player goes out, the table clears and the next player leads.
+- Bomb: any bomb (even out of turn) beats any bomb; four 2s count. A bomb that would empty your hand is refused.
+- Bomb: with wild 3s, the weakest legal reading of the cards is used; a non-bomb reading is preferred.
+- Bomb: 2-5 players, whole deck dealt round-robin (uneven hands with 3 or 5 players).
