@@ -3,9 +3,13 @@ import { shampoo } from './shampoo';
 import { bomb } from './bomb';
 import { ers } from './ers';
 import { speed, superSpeed } from './speed';
+import { horse } from './horse';
+import { eights } from './eights';
+import { rainbow } from './rainbow';
+import { flipcup } from './flipcup';
 
 // Adding a game: new folder under games/, then one line here.
-const modules: GameModule<any, any, any>[] = [shampoo, bomb, ers, speed, superSpeed];
+const modules: GameModule<any, any, any>[] = [shampoo, bomb, ers, speed, superSpeed, horse, eights, rainbow, flipcup];
 
 export const games: Record<string, GameModule<any, any, any>> = Object.fromEntries(modules.map((m) => [m.id, m]));
 

@@ -84,3 +84,29 @@ button.link { border: 0; background: none; padding: 4px; color: var(--muted); }
 
 .bigbtn { padding: 22px 16px; font-size: 1.3rem; }
 .bigbtn.slap { background: var(--red); border-color: var(--red); color: #fff; font-weight: 700; letter-spacing: 0.1em; }
+
+.lanes { display: flex; flex-direction: column; gap: 6px; }
+.lane { display: flex; align-items: center; gap: 8px; }
+.lane.win .track { outline: 2px solid var(--accent); }
+.lanelabel { width: 28px; font-size: 1.3rem; text-align: center; }
+.lanelabel.red, .king.red, .red { color: var(--red); }
+.track { display: flex; flex: 1; border: 1px solid var(--line); border-radius: 8px; background: var(--card); overflow: hidden; }
+.cell { flex: 1; min-height: 34px; display: flex; align-items: center; justify-content: center; border-right: 1px solid var(--line); font-size: 0.8rem; }
+.cell:last-child { border-right: 0; }
+.cell.finish { background: #e4efe9; }
+.king { font-weight: 800; border: 2px solid currentColor; border-radius: 6px; padding: 0 5px; }
+.suitbtn { flex: 1; font-size: 1.6rem; }
+.suitbtn.red { color: var(--red); }
+.suitbtn.chosen { border-color: var(--accent); box-shadow: inset 0 0 0 2px var(--accent); }
+.rowcards { display: flex; gap: 3px; flex-wrap: wrap; }
+.chip { border: 1px solid var(--line); border-radius: 6px; background: var(--card); padding: 3px 6px; font-weight: 600; }
+.mid { width: 52px; height: 72px; padding: 0; display: flex; align-items: center; justify-content: center; }
+.mid.sideways { transform: rotate(90deg); margin: 10px; }
+.mid.sel { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
+.list li.turn { background: #eef5f1; }
+.flickpad { touch-action: none; user-select: none; height: 220px; border: 2px dashed var(--line); border-radius: 14px; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 8px; padding: 12px; background: var(--card); }
+.flickpad.off { opacity: 0.5; }
+.cup { width: 64px; height: 84px; background: var(--accent); border-radius: 4px 4px 14px 14px; clip-path: polygon(0 0, 100% 0, 85% 100%, 15% 100%); transition: transform 0.25s; }
+.cup.over { transform: rotate(180deg); }
+.cup.short { transform: rotate(80deg); }
+.cup.up { box-shadow: 0 0 0 4px #a3d9c5; }

@@ -16,7 +16,7 @@ Branch per phase, local commits only, no push. `/clear` between phases.
 - [x] 2 Bomb (branch phase-2-bomb)
 - [x] 3a Egyptian Rat Screw (branch phase-3-ers)
 - [x] 3b Speed, Super Speed (branch phase-3b-speed, off phase-3-ers)
-- [ ] 4 Horse Race, Eights, Rainbow, Flip Cup
+- [x] 4 Horse Race, Eights, Rainbow, Flip Cup (branch phase-4-games, off phase-3b-speed)
 - [ ] 5 Port Super Flawed, Letter Drop
 - [ ] Host-screen mode (Jackbox style)
 
@@ -45,3 +45,8 @@ Branch per phase, local commits only, no push. `/clear` between phases.
 - Speed: 'Stuck' is only accepted if you really have no play. Any play clears both stuck flags. When both are stuck, each flips their draw pile's top card onto their share of the middle (hand card if the draw pile is empty).
 - Super Speed: 4 middle piles, each flips 2 (player A: piles 0 and 2, B: 1 and 3). 'First to have 4 cards left' is read as: first to have 4 or fewer cards (hand plus draw) wins. Speed wins at 0.
 - Speed: two plays racing for the same pile are settled by server arrival order; the loser gets an error and keeps the card.
+- Horse Race: kings are the horses (removed from the deck): 5 track cards, 43 in the deck. A horse starts at 0; track row k turns over when every horse is at k or beyond; that suit steps back one. Past row 5 (position 6) wins. If the deck runs out, the leader wins.
+- Horse Race: bets are one per player per race, hidden until all are in, text capped at 80 chars. A correct suit scores 1. Races are an option (default 3). Anyone can tap 'Flip next card'.
+- Eights: ace is low (A-2-...-K). 8s start a suit and may always be played; cards must be the same suit, one rank out from either end. A player with no play is skipped automatically. No winner; the result lists who emptied their hand first.
+- Rainbow: the server is the dealer. Points lost on a wrong guess = number of cards in the pile (including the new flip). Middle value: ace 1, face 10, sideways x2. The giver picks which face-down middle card to flip and cannot give points to themself. Fewest points wins. If a flip would run short, discard is reshuffled, then the pile too.
+- Flip Cup: no timer or motion sensors. A flick's power comes from swipe speed (0 to 1). Each round has a hidden sweet spot; odds of upright = 0.6 - 2 x distance from it (min 5%). First to land upright wins the round; rounds option default 3. All randomness is seeded from the room.
