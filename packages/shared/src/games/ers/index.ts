@@ -82,7 +82,8 @@ export function isSlap(pile: Card[], options: ErsOptions): 'double' | 'sandwich'
 
 function init(players: Player[], rawOptions: Options): ErsState {
   const seed = typeof rawOptions.seed === 'number' ? rawOptions.seed : undefined;
-  const deck = shuffle(makeDeck(), makeRng(seed));
+  // A second deck joins for 7 or 8 players so everyone gets a real stack.
+  const deck = shuffle(makeDeck(players.length > 6 ? 2 : 1), makeRng(seed));
   const ep: EPlayer[] = players.map((p) => ({ id: p.id, name: p.name, cards: [] }));
   deck.forEach((c, i) => ep[i % ep.length]!.cards.push(c));
   return {
@@ -224,7 +225,7 @@ export const ers: GameModule<ErsState, ErsAction, ErsView> = {
   id: 'ers',
   name: 'Egyptian Rat Screw',
   minPlayers: 2,
-  maxPlayers: 6,
+  maxPlayers: 8,
   options: optionSchema,
   init,
   reduce,

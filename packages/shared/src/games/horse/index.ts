@@ -25,6 +25,10 @@ export interface HorseState {
   races: number;
   seed: number;
   deck: Card[];
+  /** Flipped cards, reshuffled into the deck when it runs out. */
+  discard: Card[];
+  /** Number of reshuffles so far (seeds each one). */
+  reshuffles: number;
   track: Card[];
   revealed: number;
   /** Position per suit, in SUITS order. */
@@ -58,10 +62,10 @@ export interface HorseView {
 
 const MAX_TEXT = 80;
 
-function setup(seed: number, race: number): Pick<HorseState, 'deck' | 'track' | 'revealed' | 'pos'> {
+function setup(seed: number, race: number): Pick<HorseState, 'deck' | 'discard' | 'reshuffles' | 'track' | 'revealed' | 'pos'> {
   const rng = makeRng(seed + race * 1000003);
   const cards = shuffle(makeDeck().filter((c) => c.rank !== 13), rng);
-  return { track: cards.splice(0, TRACK_LEN), deck: cards, revealed: 0, pos: [0, 0, 0, 0] };
+  return { track: cards.splice(0, TRACK_LEN), deck: cards, discard: [], reshuffles: 0, revealed: 0, pos: [0, 0, 0, 0] };
 }
 
 function init(players: Player[], rawOptions: Options): HorseState {
@@ -101,17 +105,26 @@ function reduce(s: HorseState, action: HorseAction, playerId: string): ReduceRes
 
   if (action.type === 'flip') {
     if (s.phase !== 'race') return { error: 'The race has not started.' };
-    const deck = s.deck.slice();
+    let deck = s.deck.slice();
+    let discard = s.discard.slice();
+    let reshuffles = s.reshuffles;
+    let note = '';
+    if (deck.length === 0 && discard.length > 0) {
+      deck = shuffle(discard, makeRng(s.seed + s.race * 1000003 + 977 * ++reshuffles));
+      discard = [];
+      note = ' The deck was reshuffled.';
+    }
     const card = deck.shift();
+    if (card) discard.push(card);
     let winner: Suit | null = null;
     const pos = s.pos.slice();
     let revealed = s.revealed;
     let log: string;
     if (!card) {
-      // Deck ran out: the leader wins.
+      // Only possible if the deck and discard are both empty, which a 43-card deck cannot reach.
       const best = Math.max(...pos);
       winner = SUITS[pos.indexOf(best)]!;
-      log = 'The deck ran out. The leader wins.';
+      log = 'No cards left. The leader wins.';
     } else {
       const i = SUITS.indexOf(card.suit);
       pos[i] = pos[i]! + 1;
@@ -130,7 +143,7 @@ function reduce(s: HorseState, action: HorseAction, playerId: string): ReduceRes
         }
       }
     }
-    let next: HorseState = { ...s, deck, pos, revealed, log };
+    let next: HorseState = { ...s, deck, discard, reshuffles, pos, revealed, log: log + note };
     if (winner) {
       const winners = s.players.filter((p) => s.bets[p.id]?.suit === winner).map((p) => p.id);
       next = {

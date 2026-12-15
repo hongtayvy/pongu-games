@@ -69,7 +69,7 @@ describe('guessing', () => {
     let s = make([R(), R(), B(), B(), R(), R()], { pile: [B(), B(), B()] });
     s = { ...s, turn: 1 };
     s = ok(rainbow.reduce(s, { type: 'guess', guess: 'black' }, 'b'));
-    expect(s.players[1]!.points).toBe(5);
+    expect(s.players[1]!.points).toBe(-5);
     expect(s.pile).toHaveLength(0);
     expect(s.discard).toHaveLength(5);
     expect(s.players[s.turn]!.id).toBe('c');
@@ -92,27 +92,25 @@ describe('guessing', () => {
 
 describe('rainbow bonus and ending', () => {
   const rainbowDeck = [R(), R(), B(), B(), R()];
-  it('a correct rainbow makes you flip a middle card and give the points away', () => {
+  it('a correct rainbow makes you flip a middle card and gain its points yourself', () => {
     let s = make(rainbowDeck);
     s = ok(rainbow.reduce(s, { type: 'guess', guess: 'rainbow' }, 'a'));
     expect(s.pending).toBe('a');
     expect(err(rainbow.reduce(s, { type: 'guess', guess: 'red' }, 'b'))).toMatch(/Waiting/);
-    expect(err(rainbow.reduce(s, { type: 'middle', index: 0, target: 'a' }, 'a'))).toMatch(/another player/);
-    expect(err(rainbow.reduce(s, { type: 'middle', index: 0, target: 'b' }, 'b'))).toMatch(/no middle/);
-    const value = (i: number) => middleValue(s.middle[i]!);
-    s = ok(rainbow.reduce(s, { type: 'middle', index: 2, target: 'c' }, 'a'));
-    expect(s.players[2]!.points).toBe(value(2));
+    expect(err(rainbow.reduce(s, { type: 'middle', index: 0 }, 'b'))).toMatch(/no middle/);
+    const value = middleValue(s.middle[2]!);
+    s = ok(rainbow.reduce(s, { type: 'middle', index: 2 }, 'a'));
+    expect(s.players[0]!.points).toBe(value);
     expect(s.middle[2]!.flipped).toBe(true);
     expect(s.pending).toBeNull();
     expect(s.players[s.turn]!.id).toBe('b');
-    expect(err(rainbow.reduce({ ...s, pending: 'a' }, { type: 'middle', index: 2, target: 'c' }, 'a'))).toMatch(/face down/);
+    expect(err(rainbow.reduce({ ...s, pending: 'a' }, { type: 'middle', index: 2 }, 'a'))).toMatch(/face down/);
   });
-  it('the game ends when all four middle cards are flipped; fewest points win', () => {
+  it('the game ends when all four middle cards are flipped; the most points win', () => {
     let s = make([R()]);
-    s = { ...s, middle: s.middle.map((m, i) => ({ ...m, flipped: i < 3 })), pending: 'a', players: s.players.map((p, i) => ({ ...p, points: [5, 2, 2][i]! })) };
-    s = ok(rainbow.reduce(s, { type: 'middle', index: 3, target: 'c' }, 'a'));
+    s = { ...s, middle: s.middle.map((m, i) => ({ ...m, flipped: i < 3 })), pending: 'a', players: s.players.map((p, i) => ({ ...p, points: [-5, 2, 2][i]! })) };
+    s = ok(rainbow.reduce(s, { type: 'middle', index: 3 }, 'a'));
     expect(s.over).toBe(true);
-    const v = rainbow.view(s, 'a');
-    expect(v.winners).toEqual(['b']);
+    expect(rainbow.view(s, 'a').winners).toEqual(['b', 'c']);
   });
 });

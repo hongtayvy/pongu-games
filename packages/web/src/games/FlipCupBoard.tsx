@@ -1,23 +1,37 @@
-import { useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { FlipCupView } from './shared-ui';
 
 const NOTE = { upright: 'Upright!', short: 'Too soft', over: 'Too hard' } as const;
 
 export function FlipCupBoard({ view: v, send }: { view: FlipCupView; send: (action: unknown) => void }) {
-  const start = useRef<{ y: number; t: number } | null>(null);
+  const [power, setPower] = useState(0);
+  const [charging, setCharging] = useState(false);
+  const t0 = useRef(0);
+  const raf = useRef(0);
   const me = v.players.find((p) => p.id === v.meId);
   const name = (id: string | null) => v.players.find((p) => p.id === id)?.name ?? '';
-  const live = v.phase === 'flick' && !v.over;
+  const live = v.phase === 'flick' && !v.over && !!me;
 
-  // Power = swipe speed upward, about 0 (a nudge) to 1 (a hard flick). No motion sensors.
-  const release = (y: number) => {
-    const s = start.current;
-    start.current = null;
-    if (!s || !live) return;
-    const dt = Math.max(16, performance.now() - s.t);
-    const speed = (s.y - y) / dt; // px per ms, upward is positive
-    send({ type: 'flick', power: Math.max(0, Math.min(1, speed / 2.5)) });
+  // Same on phone and laptop: hold to charge (the bar sweeps up and down), release to flick.
+  const tick = () => {
+    const x = ((performance.now() - t0.current) % 1600) / 800; // 0..2
+    setPower(x <= 1 ? x : 2 - x);
+    raf.current = requestAnimationFrame(tick);
   };
+  const press = () => {
+    if (!live) return;
+    t0.current = performance.now();
+    setCharging(true);
+    raf.current = requestAnimationFrame(tick);
+  };
+  const release = () => {
+    if (!charging) return;
+    cancelAnimationFrame(raf.current);
+    setCharging(false);
+    send({ type: 'flick', power });
+    setPower(0);
+  };
+  useEffect(() => () => cancelAnimationFrame(raf.current), []);
 
   return (
     <div className="stack">
@@ -34,17 +48,20 @@ export function FlipCupBoard({ view: v, send }: { view: FlipCupView; send: (acti
         ))}
       </ul>
 
-      <div
-        className={`flickpad${live ? '' : ' off'}`}
-        onPointerDown={(e) => {
-          (e.target as HTMLElement).setPointerCapture?.(e.pointerId);
-          start.current = { y: e.clientY, t: performance.now() };
-        }}
-        onPointerUp={(e) => release(e.clientY)}
-        onPointerCancel={() => (start.current = null)}
-      >
+      <div className="flickpad">
         <div className={`cup${me?.last === 'upright' ? ' up' : me?.last === 'over' ? ' over' : me?.last === 'short' ? ' short' : ''}`} />
-        <p className="muted">{live ? 'Swipe up on the cup to flick. Soft or hard? Find the sweet spot.' : ''}</p>
+        <div className="meter"><div className="fill" style={{ width: `${Math.round(power * 100)}%` }} /></div>
+        <button
+          className="primary bigbtn"
+          disabled={!live}
+          onPointerDown={press}
+          onPointerUp={release}
+          onPointerLeave={release}
+          onPointerCancel={release}
+          onContextMenu={(e) => e.preventDefault()}
+        >
+          {charging ? 'Release!' : 'Hold to charge'}
+        </button>
       </div>
 
       <p className="log">{v.log}</p>

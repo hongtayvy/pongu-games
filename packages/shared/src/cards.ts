@@ -10,12 +10,20 @@ export interface Card {
 
 export const SUITS: Suit[] = ['C', 'D', 'H', 'S'];
 
-export function makeDeck(): Card[] {
+/** One deck, or several: copies after the first get an id suffix so ids stay unique. */
+export function makeDeck(decks = 1): Card[] {
   const deck: Card[] = [];
-  for (const suit of SUITS) {
-    for (let rank = 2; rank <= 14; rank++) deck.push({ id: `${rank}${suit}`, rank, suit });
+  for (let d = 0; d < decks; d++) {
+    for (const suit of SUITS) {
+      for (let rank = 2; rank <= 14; rank++) deck.push({ id: d === 0 ? `${rank}${suit}` : `${rank}${suit}-${d + 1}`, rank, suit });
+    }
   }
   return deck;
+}
+
+/** Decks needed to deal `perPlayer` cards to each of `players` (always at least one). */
+export function decksFor(players: number, perPlayer: number): number {
+  return Math.max(1, Math.ceil((players * perPlayer) / 52));
 }
 
 export type Rng = () => number;

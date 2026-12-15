@@ -31,7 +31,7 @@ export function RainbowBoard({ view: v, send }: { view: RainbowView; send: (acti
         {v.players.map((p) => (
           <li key={p.id} className={p.id === v.turnId ? 'turn' : ''}>
             <span>{p.name}{p.id === v.meId ? ' (you)' : ''}</span>
-            <span className="tag">{p.points} pts</span>
+            <span className="tag">{p.points > 0 ? '+' : ''}{p.points} pts</span>
           </li>
         ))}
       </ul>
@@ -49,7 +49,7 @@ export function RainbowBoard({ view: v, send }: { view: RainbowView; send: (acti
           </button>
         ))}
       </div>
-      <p className="muted">Middle cards: sideways ones count double.</p>
+      <p className="muted">Middle cards: sideways ones count double. A wrong guess costs one point per card in the pile.</p>
 
       <div className="table">
         <div className="pilebox">
@@ -62,20 +62,14 @@ export function RainbowBoard({ view: v, send }: { view: RainbowView; send: (acti
 
       {v.over ? (
         <div className="result">
-          <h2>{v.winners.includes(v.meId) ? 'You have the fewest points!' : `${v.winners.map(name).join(' & ')} win${v.winners.length === 1 ? 's' : ''}.`}</h2>
+          <h2>{v.winners.includes(v.meId) ? 'You have the most points!' : `${v.winners.map(name).join(' & ')} win${v.winners.length === 1 ? 's' : ''}.`}</h2>
         </div>
       ) : iPick ? (
         <div className="stack">
-          <p className="turnline mine">Pick a face-down middle card, then who gets the points</p>
-          <div className="row wrap">
-            {v.players
-              .filter((p) => p.id !== v.meId)
-              .map((p) => (
-                <button key={p.id} className="primary" disabled={mid === null} onClick={() => { send({ type: 'middle', index: mid, target: p.id }); setMid(null); }}>
-                  Give to {p.name}
-                </button>
-              ))}
-          </div>
+          <p className="turnline mine">Pick a face-down middle card to gain its points</p>
+          <button className="primary" disabled={mid === null} onClick={() => { send({ type: 'middle', index: mid }); setMid(null); }}>
+            Flip it
+          </button>
         </div>
       ) : (
         <>

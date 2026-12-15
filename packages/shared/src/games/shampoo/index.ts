@@ -1,4 +1,4 @@
-import { makeDeck, makeRng, shuffle, type Card } from '../../cards';
+import { decksFor, makeDeck, makeRng, shuffle, type Card } from '../../cards';
 import type { GameModule, Options, OptionSchema, Player, ReduceResult } from '../../types';
 
 export interface ShampooOptions {
@@ -96,7 +96,8 @@ function hasLegalPlay(p: SPlayer, pile: Card[]): boolean {
 function init(players: Player[], rawOptions: Options): ShampooState {
   const options = parseOptions(rawOptions);
   const seed = typeof rawOptions.seed === 'number' ? rawOptions.seed : undefined;
-  const deck = shuffle(makeDeck(), makeRng(seed));
+  // 9 cards each; a second deck joins when one deck cannot cover everyone (6+ players).
+  const deck = shuffle(makeDeck(decksFor(players.length, 9)), makeRng(seed));
   const sp: SPlayer[] = players.map((p) => ({ id: p.id, name: p.name, hand: [], up: [], down: [] }));
   for (const p of sp) p.down = deck.splice(0, 3);
   for (const p of sp) {
@@ -268,7 +269,7 @@ export const shampoo: GameModule<ShampooState, ShampooAction, ShampooView> = {
   id: 'shampoo',
   name: 'Shampoo',
   minPlayers: 2,
-  maxPlayers: 5,
+  maxPlayers: 8,
   options: optionSchema,
   init,
   reduce,

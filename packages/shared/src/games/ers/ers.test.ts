@@ -154,3 +154,12 @@ describe('finishing', () => {
     expect(count(s, 'a')).toBe(3 + 2);
   });
 });
+
+describe('second deck', () => {
+  it('7 or 8 players use two decks with unique ids', () => {
+    const eight = ers.init(Array.from({ length: 8 }, (_, i) => ({ id: `p${i}`, name: `P${i}` })), { seed: 3 });
+    const all = eight.players.flatMap((p) => p.cards);
+    expect(all).toHaveLength(104);
+    expect(new Set(all.map((x) => x.id)).size).toBe(104);
+  });
+});

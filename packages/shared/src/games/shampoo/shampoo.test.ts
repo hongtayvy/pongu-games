@@ -160,3 +160,16 @@ describe('view', () => {
     expect(v.players[1]).not.toHaveProperty('hand');
   });
 });
+
+describe('second deck', () => {
+  const many = (n: number) => Array.from({ length: n }, (_, i) => ({ id: `p${i}`, name: `P${i}` }));
+  it('5 players fit one deck, 6 or more bring a second one with unique ids', () => {
+    const five = shampoo.init(many(5), { seed: 2 });
+    expect(five.deck.length + five.players.flatMap((p) => [...p.down, ...p.up, ...p.hand]).length).toBe(52);
+    const eight = shampoo.init(many(8), { seed: 2 });
+    const all = [...eight.deck, ...eight.players.flatMap((p) => [...p.down, ...p.up, ...p.hand])];
+    expect(all).toHaveLength(104);
+    expect(new Set(all.map((x) => x.id)).size).toBe(104);
+    for (const p of eight.players) expect([p.down.length, p.up.length, p.hand.length]).toEqual([3, 3, 3]);
+  });
+});

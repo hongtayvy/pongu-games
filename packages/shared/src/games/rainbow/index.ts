@@ -21,13 +21,13 @@ export interface RainbowState {
   lastFlip: Card[];
   middle: MiddleCard[];
   turn: number;
-  /** A correct rainbow was made: this player must flip a middle card and give the points away. */
+  /** A correct rainbow was made: this player flips a middle card and gains its points. */
   pending: string | null;
   log: string;
   over: boolean;
 }
 
-export type RainbowAction = { type: 'guess'; guess: Guess } | { type: 'middle'; index: number; target: string };
+export type RainbowAction = { type: 'guess'; guess: Guess } | { type: 'middle'; index: number };
 
 export interface RainbowView {
   meId: string;
@@ -97,14 +97,12 @@ function reduce(s: RainbowState, action: RainbowAction, playerId: string): Reduc
     if (s.pending !== playerId) return { error: 'You have no middle card to flip.' };
     const m = s.middle[action.index];
     if (!m || m.flipped) return { error: 'Pick a middle card that is still face down.' };
-    if (action.target === playerId || !s.players.some((p) => p.id === action.target)) return { error: 'Give the points to another player.' };
     const value = middleValue(m);
     const middle = s.middle.map((x, i) => (i === action.index ? { ...x, flipped: true } : x));
-    const target = s.players.find((p) => p.id === action.target)!;
-    const players = s.players.map((p) => (p.id === action.target ? { ...p, points: p.points + value } : p));
+    const players = s.players.map((p) => (p.id === playerId ? { ...p, points: p.points + value } : p));
     const over = middle.every((x) => x.flipped);
     return {
-      state: { ...s, middle, players, pending: null, turn: nextTurn, over, log: `${me.name} flips a middle card worth ${value} and gives it to ${target.name}.${over ? ' That was the last one. Game over.' : ''}` },
+      state: { ...s, middle, players, pending: null, turn: nextTurn, over, log: `${me.name} flips a middle card worth ${value} and gains it.${over ? ' That was the last one. Game over.' : ''}` },
     };
   }
 
@@ -134,7 +132,7 @@ function reduce(s: RainbowState, action: RainbowAction, playerId: string): Reduc
   if (right) {
     const base: RainbowState = { ...s, deck, discard, pile: [...pile, ...flipped], lastFlip: flipped, shuffles };
     if (action.guess === 'rainbow' || action.guess === 'double') {
-      return { state: { ...base, pending: playerId, log: `${me.name} guessed ${action.guess} and was right! Flip a middle card.${note}` } };
+      return { state: { ...base, pending: playerId, log: `${me.name} guessed ${action.guess} and was right! Flip a middle card to gain its points.${note}` } };
     }
     return { state: { ...base, turn: nextTurn, log: `${me.name} guessed ${action.guess} and was right. The pile moves on.${note}` } };
   }
@@ -147,15 +145,15 @@ function reduce(s: RainbowState, action: RainbowAction, playerId: string): Reduc
       pile: [],
       lastFlip: flipped,
       shuffles,
-      players: s.players.map((p, i) => (i === idx ? { ...p, points: p.points + lost } : p)),
+      players: s.players.map((p, i) => (i === idx ? { ...p, points: p.points - lost } : p)),
       turn: nextTurn,
-      log: `${me.name} guessed ${action.guess} and was wrong: takes ${lost} point${lost === 1 ? '' : 's'}. ${s.players[nextTurn]!.name} starts at zero.${note}`,
+      log: `${me.name} guessed ${action.guess} and was wrong: loses ${lost} point${lost === 1 ? '' : 's'}. ${s.players[nextTurn]!.name} starts at zero.${note}`,
     },
   };
 }
 
 function view(s: RainbowState, playerId: string): RainbowView {
-  const low = Math.min(...s.players.map((p) => p.points));
+  const high = Math.max(...s.players.map((p) => p.points));
   return {
     meId: playerId,
     players: s.players,
@@ -166,7 +164,7 @@ function view(s: RainbowState, playerId: string): RainbowView {
     middle: s.middle.map((m) => ({ sideways: m.sideways, card: m.flipped ? m.card : null })),
     turnId: s.over ? null : s.pending ?? s.players[s.turn]!.id,
     pending: s.pending,
-    winners: s.over ? s.players.filter((p) => p.points === low).map((p) => p.id) : [],
+    winners: s.over ? s.players.filter((p) => p.points === high).map((p) => p.id) : [],
     over: s.over,
     log: s.log,
   };

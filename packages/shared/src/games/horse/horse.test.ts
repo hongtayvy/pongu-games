@@ -90,4 +90,15 @@ describe('racing', () => {
     expect(s.over).toBe(true);
     expect(s.players.map((p) => p.score)).toEqual([2, 1]);
   });
+
+  it('reshuffles the flipped cards when the deck runs out and keeps racing', () => {
+    let s = racing({ deck: [c(5, 'D')], discard: [c(6, 'C'), c(7, 'C')], track: [c(2, 'S'), c(3, 'S'), c(4, 'S'), c(5, 'S'), c(6, 'S')] });
+    s = ok(horse.reduce(s, { type: 'flip' }, 'a'));
+    expect(s.deck).toHaveLength(0);
+    s = ok(horse.reduce(s, { type: 'flip' }, 'a'));
+    expect(s.reshuffles).toBe(1);
+    expect(s.log).toMatch(/reshuffled/);
+    expect(s.deck).toHaveLength(2);
+    expect(s.phase).toBe('race');
+  });
 });
