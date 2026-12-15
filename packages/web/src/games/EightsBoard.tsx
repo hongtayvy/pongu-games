@@ -57,7 +57,7 @@ export function EightsBoard({ view: v, send }: { view: EightsView; send: (action
         <p className={`turnline${myTurn ? ' mine' : ''}`}>{myTurn ? 'Your turn: tap a card that connects' : `${name(v.turnId)}'s turn`}</p>
       )}
 
-      <div className="row wrap">
+      <div className="row wrap controls">
         {v.hand.map((c) => (
           <CardFace key={c.id} card={c} dim={myTurn && !v.playable.includes(c.id)} onClick={myTurn && v.playable.includes(c.id) ? () => send({ type: 'play', cardId: c.id }) : undefined} />
         ))}

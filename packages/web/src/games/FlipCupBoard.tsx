@@ -66,7 +66,7 @@ export function FlipCupBoard({ view: v, send }: { view: FlipCupView; send: (acti
 
       <p className="log">{v.log}</p>
       {v.phase === 'done' && !v.over && (
-        <button className="primary" onClick={() => send({ type: 'next' })}>
+        <button className="primary controls" onClick={() => send({ type: 'next' })}>
           Next round
         </button>
       )}

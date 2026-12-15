@@ -43,7 +43,7 @@ export function HorseBoard({ view: v, send }: { view: HorseView; send: (action: 
       <p className="log">{v.log}</p>
 
       {v.phase === 'bet' && (
-        <div className="stack">
+        <div className="stack controls">
           {mine ? (
             <p className="muted">
               Your bet: {SUITS_UI.find((x) => x.suit === mine.suit)!.symbol} {mine.text}. Waiting for the others
@@ -68,7 +68,7 @@ export function HorseBoard({ view: v, send }: { view: HorseView; send: (action: 
       )}
 
       {v.phase === 'race' && (
-        <button className="primary bigbtn" onClick={() => send({ type: 'flip' })}>
+        <button className="primary bigbtn controls" onClick={() => send({ type: 'flip' })}>
           Flip next card ({v.deckSize} left)
         </button>
       )}
@@ -91,7 +91,7 @@ export function HorseBoard({ view: v, send }: { view: HorseView; send: (action: 
       )}
 
       {v.phase === 'done' && !v.over && (
-        <button className="primary" onClick={() => send({ type: 'next' })}>
+        <button className="primary controls" onClick={() => send({ type: 'next' })}>
           Next race
         </button>
       )}

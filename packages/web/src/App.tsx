@@ -2,6 +2,12 @@ import { useState } from 'react';
 import { useRoom } from './room';
 import { Lobby } from './Lobby';
 import { boards } from './games';
+import { Voice } from './Voice';
+import { TurnClock } from './TurnClock';
+
+// Phase 5: these two stay separate sites; the hub only links to them.
+const SUPER_FLAWED_URL = import.meta.env.VITE_SUPER_FLAWED_URL ?? 'https://superflawed.com';
+const LETTER_DROP_URL = import.meta.env.VITE_LETTER_DROP_URL ?? 'https://letter-drop.com';
 
 export function App() {
   const { session, room, connected, error, clearError } = useRoom();
@@ -14,6 +20,7 @@ export function App() {
         </button>
       )}
       {!session || !room ? <Home /> : room.phase === 'lobby' ? <Lobby /> : <Game />}
+      {session && room?.voice && <Voice />}
     </main>
   );
 }
@@ -42,6 +49,10 @@ function Home() {
       <button disabled={!name.trim() || code.length !== 4} onClick={() => void join(code, name)}>
         Join
       </button>
+      <p className="muted">
+        More games: <a href={SUPER_FLAWED_URL} target="_blank" rel="noreferrer">Super Flawed</a> ·{' '}
+        <a href={LETTER_DROP_URL} target="_blank" rel="noreferrer">Letter Drop</a>
+      </p>
     </section>
   );
 }
@@ -59,6 +70,7 @@ function Game() {
           Leave
         </button>
       </header>
+      <TurnClock />
       {Board && view ? <Board view={view} send={send} /> : <p className="muted">Waiting for the game…</p>}
       {room.phase === 'over' && (
         <div className="stack">

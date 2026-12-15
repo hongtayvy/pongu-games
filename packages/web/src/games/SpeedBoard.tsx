@@ -57,7 +57,7 @@ export function SpeedBoard({ view: v, send }: { view: SpeedView; send: (action: 
         </div>
       ) : (
         <p className="muted">
-          Cards left: you {v.left.me}, {v.opponent.name} {v.left.opponent}
+          Cards left: {v.meId ? 'you' : v.meName} {v.left.me}, {v.opponent.name} {v.left.opponent}
           {v.target > 0 ? ` (first to ${v.target} wins)` : ''}
         </p>
       )}

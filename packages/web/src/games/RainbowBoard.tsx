@@ -65,7 +65,7 @@ export function RainbowBoard({ view: v, send }: { view: RainbowView; send: (acti
           <h2>{v.winners.includes(v.meId) ? 'You have the most points!' : `${v.winners.map(name).join(' & ')} win${v.winners.length === 1 ? 's' : ''}.`}</h2>
         </div>
       ) : iPick ? (
-        <div className="stack">
+        <div className="stack controls">
           <p className="turnline mine">Pick a face-down middle card to gain its points</p>
           <button className="primary" disabled={mid === null} onClick={() => { send({ type: 'middle', index: mid }); setMid(null); }}>
             Flip it

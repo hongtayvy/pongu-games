@@ -13,12 +13,14 @@ export function Lobby() {
   useEffect(() => setOpts({}), [room?.gameId]);
 
   if (!room) return null;
-  const pick = (gameId: string) => selectGame(gameId, {});
+  const pick = (gameId: string) => selectGame(gameId, {}, { turnSeconds: room?.turnSeconds ?? 0, voice: room?.voice ?? false });
   const toggle = (key: string, value: boolean | number) => {
     const next = { ...shown, [key]: value };
     setOpts(next);
-    if (game) selectGame(game.id, next);
+    if (game) selectGame(game.id, next, { turnSeconds: room?.turnSeconds ?? 0, voice: room?.voice ?? false });
   };
+  const setting = (patch: { turnSeconds?: number; voice?: boolean }) => game && selectGame(game.id, shown, patch);
+  const tableUrl = `${window.location.origin}${window.location.pathname}?table=${room.code}`;
 
   return (
     <section className="stack">
@@ -89,6 +91,28 @@ export function Lobby() {
           )}
         </div>
       )}
+
+      {game && (
+        <div className="stack">
+          <h2>Room</h2>
+          <label className="toggle">
+            Turn timer
+            <select disabled={!isHost} value={room.turnSeconds} onChange={(e) => setting({ turnSeconds: Number(e.target.value) })}>
+              <option value={0}>Off</option>
+              <option value={30}>30 s</option>
+              <option value={60}>60 s</option>
+              <option value={90}>90 s</option>
+            </select>
+          </label>
+          <label className="toggle">
+            <input type="checkbox" disabled={!isHost} checked={room.voice} onChange={(e) => setting({ voice: e.target.checked })} />
+            Voice chat
+          </label>
+        </div>
+      )}
+      <p className="muted">
+        Table screen for a TV or laptop: open <a href={tableUrl} target="_blank" rel="noreferrer">{tableUrl}</a>
+      </p>
 
       {isHost ? (
         <button className="primary" disabled={!game || room.players.length < game.minPlayers} onClick={start}>

@@ -1,0 +1,12 @@
+# Render blueprint for the game server (free tier sleeps when idle; first join after a nap is slow).
+services:
+  - type: web
+    name: pongugames-server
+    runtime: node
+    plan: free
+    buildCommand: npm ci && npm run build -w @pongu/server
+    startCommand: node packages/server/dist/index.js
+    healthCheckPath: /health
+    envVars:
+      - key: ALLOWED_ORIGINS
+        sync: false # set to your Cloudflare Pages URL, e.g. https://pongugames.pages.dev

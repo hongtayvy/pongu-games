@@ -13,3 +13,8 @@ Monorepo (npm workspaces): `packages/shared` (types, GameModule interface, game 
 3. Rules are pure functions: no I/O, no Date, no Math.random (take an rng from `options.seed`). Every rule gets a Vitest test.
 4. Players are keyed by a persistent player id plus a session token in localStorage, never by socket id.
 5. Unclear rule: pick the simplest, make it an option, list it in PLAN.md "Open questions".
+
+## Hub features (phase 5)
+- Table screen: `/?table=CODE`, server event `watch-room`; views come from `view(state, '')`, so a view must never expose private cards for an unknown player id (`tableprivacy.test.ts` checks every game).
+- Turn timer: optional `turnOf` and `autoMove` on a GameModule; `RoomManager.tick()` plays the move. Games without them have no timer.
+- Voice: server relays WebRTC signaling only (`voice-*` events); audio is peer to peer.

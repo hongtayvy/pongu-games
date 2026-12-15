@@ -33,6 +33,7 @@ export type SpeedAction = { type: 'play'; cardId: string; pile: number } | { typ
 
 export interface SpeedView {
   meId: string;
+  meName: string;
   hand: Card[];
   drawCount: number;
   /** Top card and size of each center pile. */
@@ -149,6 +150,7 @@ function view(s: SpeedState, playerId: string): SpeedView {
   const opp = s.players[1 - meIdx]!;
   return {
     meId: playerId,
+    meName: me.name,
     hand: found < 0 ? [] : me.hand,
     drawCount: me.draw.length,
     piles: s.piles.map((p) => ({ top: p[p.length - 1] ?? null, size: p.length })),

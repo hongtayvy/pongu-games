@@ -13,7 +13,13 @@ const loadSession = (): Session | null => {
   }
 };
 
+export interface RoomSettings {
+  turnSeconds: number;
+  voice: boolean;
+}
+
 interface Ctx {
+  socket: Socket | null;
   connected: boolean;
   session: Session | null;
   room: RoomState | null;
@@ -23,7 +29,7 @@ interface Ctx {
   clearError: () => void;
   create: (name: string) => Promise<void>;
   join: (code: string, name: string) => Promise<void>;
-  selectGame: (gameId: string, options: Options) => void;
+  selectGame: (gameId: string, options: Options, settings?: Partial<RoomSettings>) => void;
   start: () => void;
   send: (action: unknown) => void;
   backToLobby: () => void;
@@ -35,6 +41,7 @@ export const useRoom = () => useContext(RoomCtx)!;
 
 export function RoomProvider({ children }: { children: ReactNode }) {
   const socketRef = useRef<Socket | null>(null);
+  const [socket, setSocket] = useState<Socket | null>(null);
   const [connected, setConnected] = useState(false);
   const [session, setSessionState] = useState<Session | null>(loadSession);
   const [room, setRoom] = useState<RoomState | null>(null);
@@ -51,6 +58,7 @@ export function RoomProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const socket = io(SERVER_URL);
     socketRef.current = socket;
+    setSocket(socket);
     socket.on('connect', () => {
       setConnected(true);
       const s = loadSession();
@@ -84,6 +92,7 @@ export function RoomProvider({ children }: { children: ReactNode }) {
 
   const value = useMemo<Ctx>(
     () => ({
+      socket,
       connected,
       session,
       room,
@@ -99,7 +108,7 @@ export function RoomProvider({ children }: { children: ReactNode }) {
         const res = await call('join-room', { code, name });
         if (res.ok) setSession(res.session);
       },
-      selectGame: (gameId, options) => void call('select-game', { gameId, options }),
+      selectGame: (gameId, options, settings) => void call('select-game', { gameId, options, ...settings }),
       start: () => void call('start-game', {}),
       send: (action) => void call('action', { action }),
       backToLobby: () => void call('back-to-lobby', {}),
@@ -110,7 +119,7 @@ export function RoomProvider({ children }: { children: ReactNode }) {
         setView(null);
       },
     }),
-    [connected, session, room, view, games, error, call, setSession],
+    [socket, connected, session, room, view, games, error, call, setSession],
   );
 
   return <RoomCtx.Provider value={value}>{children}</RoomCtx.Provider>;
