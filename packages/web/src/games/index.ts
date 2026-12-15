@@ -7,6 +7,7 @@ import { HorseBoard } from './HorseBoard';
 import { EightsBoard } from './EightsBoard';
 import { RainbowBoard } from './RainbowBoard';
 import { FlipCupBoard } from './FlipCupBoard';
+import { TeamRpsBoard } from './TeamRpsBoard';
 
 export interface BoardProps {
   view: any;
@@ -24,4 +25,5 @@ export const boards: Record<string, ComponentType<BoardProps>> = {
   eights: EightsBoard as ComponentType<BoardProps>,
   rainbow: RainbowBoard as ComponentType<BoardProps>,
   flipcup: FlipCupBoard as ComponentType<BoardProps>,
+  teamrps: TeamRpsBoard as ComponentType<BoardProps>,
 };

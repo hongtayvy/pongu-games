@@ -7,9 +7,10 @@ import { horse } from './horse';
 import { eights } from './eights';
 import { rainbow } from './rainbow';
 import { flipcup } from './flipcup';
+import { teamrps } from './teamrps';
 
 // Adding a game: new folder under games/, then one line here.
-const modules: GameModule<any, any, any>[] = [shampoo, bomb, ers, speed, superSpeed, horse, eights, rainbow, flipcup];
+const modules: GameModule<any, any, any>[] = [shampoo, bomb, ers, speed, superSpeed, horse, eights, rainbow, flipcup, teamrps];
 
 export const games: Record<string, GameModule<any, any, any>> = Object.fromEntries(modules.map((m) => [m.id, m]));
 

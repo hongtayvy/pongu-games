@@ -16,3 +16,5 @@ export { rainbow, judge, middleValue, FLIPS } from './games/rainbow';
 export type { RainbowState, RainbowAction, RainbowView, Guess } from './games/rainbow';
 export { flipcup } from './games/flipcup';
 export type { FlipCupState, FlipCupAction, FlipCupView, Landing } from './games/flipcup';
+export { teamrps, THROWS } from './games/teamrps';
+export type { TeamRpsState, TeamRpsAction, TeamRpsView, Throw } from './games/teamrps';
