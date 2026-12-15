@@ -1,6 +1,11 @@
 # Deploying pongugames
 
-Not deployed yet. Two pieces, both free to start. Needs your accounts, so do the clicks yourself or tell me to go ahead.
+## Live (deployed 2026-12-15)
+- Website: https://pongugames.victor-yang.workers.dev (Cloudflare Workers static assets, built from `main`; build command bakes in `VITE_SERVER_URL`, deploy command is `npx wrangler deploy --name pongugames --assets packages/web/dist --compatibility-date 2026-12-01`; preview builds are off)
+- Server: https://pongugames-server.onrender.com (Render free web service from `render.yaml`, `ALLOWED_ORIGINS` = the website URL)
+- Pushing to `main` redeploys both.
+
+The steps below are how it was set up (Pages works too).
 
 ## Game server (Render)
 1. Push this repo to GitHub (`hongtayvy/pongu-games`).
