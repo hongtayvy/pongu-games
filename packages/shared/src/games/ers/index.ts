@@ -231,4 +231,6 @@ export const ers: GameModule<ErsState, ErsAction, ErsView> = {
   reduce,
   view,
   isOver: (s) => s.over,
+  turnOf: (s) => (s.over ? null : s.players[s.turn]!.id),
+  autoMove: () => ({ type: 'flip' }),
 };

@@ -92,3 +92,52 @@ describe('RoomManager', () => {
     expect(m.size()).toBe(0);
   });
 });
+
+describe('turn timer and table screen', () => {
+  function playing(turnSeconds: number) {
+    const { m, adv, host } = setup();
+    const bo = m.join(host.code, 'Bo');
+    if (!bo.ok) throw new Error('join');
+    expect(m.selectGame(host.code, host.playerId, 'eights', {}, { turnSeconds }).ok).toBe(true);
+    expect(m.start(host.code, host.playerId).ok).toBe(true);
+    return { m, adv, host };
+  }
+
+  it('stores the timer and voice settings and reports them', () => {
+    const { m, host } = setup();
+    m.selectGame(host.code, host.playerId, 'eights', {}, { turnSeconds: 45, voice: true });
+    const s = m.roomState(host.code)!;
+    expect(s.turnSeconds).toBe(45);
+    expect(s.voice).toBe(true);
+    m.selectGame(host.code, host.playerId, 'eights', {}, { turnSeconds: 9999 });
+    expect(m.roomState(host.code)!.turnSeconds).toBe(300);
+  });
+
+  it('does nothing when the timer is off', () => {
+    const { m, adv, host } = playing(0);
+    adv(10 * 60 * 1000);
+    expect(m.tick()).toEqual([]);
+    expect(m.roomState(host.code)!.turnMsLeft).toBeNull();
+  });
+
+  it('moves for a player who runs out the clock, then restarts the clock', () => {
+    const { m, adv, host } = playing(30);
+    const before = JSON.stringify(m.views(host.code)!.get(host.playerId));
+    expect(m.roomState(host.code)!.turnMsLeft).toBe(30000);
+    adv(10_000);
+    expect(m.roomState(host.code)!.turnMsLeft).toBe(20000);
+    expect(m.tick()).toEqual([]);
+    adv(21_000);
+    expect(m.tick()).toEqual([host.code]);
+    expect(JSON.stringify(m.views(host.code)!.get(host.playerId))).not.toBe(before);
+    expect(m.roomState(host.code)!.turnMsLeft).toBe(30000);
+  });
+
+  it('the table view shows no hands', () => {
+    const { m, host } = playing(0);
+    const table = m.tableView(host.code) as { hand: unknown[] };
+    expect(table.hand).toEqual([]);
+    expect(m.exists(host.code)).toBe(true);
+    expect(m.exists('ZZZZ')).toBe(false);
+  });
+});

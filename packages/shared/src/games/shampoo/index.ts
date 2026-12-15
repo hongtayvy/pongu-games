@@ -275,4 +275,14 @@ export const shampoo: GameModule<ShampooState, ShampooAction, ShampooView> = {
   reduce,
   view,
   isOver: (s) => s.over,
+  turnOf: (s) => (s.over ? null : s.players[s.turn]!.id),
+  autoMove: (s, id) => {
+    const p = s.players.find((x) => x.id === id);
+    const zone = p ? zoneOf(p) : null;
+    if (!p || !zone) return null;
+    if (zone === 'down') return { type: 'playDown', index: 0 };
+    const play = p[zone].filter((c) => canPlayRank(c.rank, s.pile)).sort((a, b) => a.rank - b.rank)[0];
+    if (play) return { type: 'play', cardIds: [play.id] };
+    return s.pile.length > 0 ? { type: 'pickUp' } : null;
+  },
 };

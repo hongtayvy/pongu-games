@@ -25,6 +25,10 @@ export interface GameModule<S = unknown, A = unknown, V = unknown> {
   reduce(state: S, action: A, playerId: string): ReduceResult<S>;
   view(state: S, playerId: string): V;
   isOver(state: S): boolean;
+  /** Whose move it is, for turn-based games (used by the idle-turn timer). */
+  turnOf?(state: S): string | null;
+  /** A harmless move to make for a player who ran out the clock. */
+  autoMove?(state: S, playerId: string): A | null;
 }
 
 export interface GameInfo {
@@ -50,6 +54,12 @@ export interface RoomState {
   phase: 'lobby' | 'playing' | 'over';
   gameId: string | null;
   options: Options;
+  /** Seconds a player may take per turn before the game moves for them; 0 = no limit. */
+  turnSeconds: number;
+  /** Milliseconds left on the current turn (null when there is no timer or no turn). */
+  turnMsLeft: number | null;
+  /** Voice chat is on for this room. */
+  voice: boolean;
 }
 
 export interface Session {

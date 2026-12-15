@@ -179,4 +179,12 @@ export const rainbow: GameModule<RainbowState, RainbowAction, RainbowView> = {
   reduce,
   view,
   isOver: (s) => s.over,
+  turnOf: (s) => (s.over ? null : s.pending ?? s.players[s.turn]!.id),
+  autoMove: (s) => {
+    if (s.pending) {
+      const index = s.middle.findIndex((m) => !m.flipped);
+      return index >= 0 ? { type: 'middle', index } : null;
+    }
+    return { type: 'guess', guess: 'red' };
+  },
 };

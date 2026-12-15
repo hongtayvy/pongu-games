@@ -119,4 +119,9 @@ export const eights: GameModule<EightsState, EightsAction, EightsView> = {
   reduce,
   view,
   isOver: (s) => s.over,
+  turnOf: (s) => (s.over ? null : s.players[s.turn]!.id),
+  autoMove: (s, id) => {
+    const card = s.players.find((p) => p.id === id)?.hand.find((c) => canPlay(c, s.rows));
+    return card ? { type: 'play', cardId: card.id } : null;
+  },
 };

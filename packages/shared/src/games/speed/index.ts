@@ -143,12 +143,13 @@ function reduce(s: SpeedState, action: SpeedAction, playerId: string): ReduceRes
 }
 
 function view(s: SpeedState, playerId: string): SpeedView {
-  const meIdx = Math.max(0, s.players.findIndex((p) => p.id === playerId));
+  const found = s.players.findIndex((p) => p.id === playerId);
+  const meIdx = Math.max(0, found);
   const me = s.players[meIdx]!;
   const opp = s.players[1 - meIdx]!;
   return {
     meId: playerId,
-    hand: me.hand,
+    hand: found < 0 ? [] : me.hand,
     drawCount: me.draw.length,
     piles: s.piles.map((p) => ({ top: p[p.length - 1] ?? null, size: p.length })),
     opponent: { id: opp.id, name: opp.name, handCount: opp.hand.length, drawCount: opp.draw.length, stuck: !!s.stuck[opp.id] },

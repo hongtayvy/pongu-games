@@ -20,6 +20,11 @@ interface Room {
   options: Options;
   state: unknown;
   lastActivity: number;
+  turnSeconds: number;
+  voice: boolean;
+  /** Who the running turn clock is for, and when it runs out. */
+  clockFor: string | null;
+  deadline: number;
 }
 
 export type Result<T = object> = ({ ok: true } & T) | { ok: false; error: string };
@@ -59,6 +64,10 @@ export class RoomManager {
       options: {},
       state: null,
       lastActivity: this.now(),
+      turnSeconds: 0,
+      voice: false,
+      clockFor: null,
+      deadline: 0,
     };
     this.rooms.set(code, room);
     return { ok: true, session: { code, playerId: host.id, token: host.token } };
@@ -122,7 +131,7 @@ export class RoomManager {
     return room;
   }
 
-  selectGame(code: string, playerId: string, gameId: string, options: Options = {}): Result {
+  selectGame(code: string, playerId: string, gameId: string, options: Options = {}, settings: { turnSeconds?: unknown; voice?: unknown } = {}): Result {
     const r = this.hostRoom(code, playerId);
     if (typeof r === 'string') return fail(r);
     if (r.phase !== 'lobby') return fail('Game already started.');
@@ -130,6 +139,9 @@ export class RoomManager {
     if (!g) return fail('Unknown game.');
     r.gameId = gameId;
     r.options = sanitizeOptions(g, options);
+    const ts = Number(settings.turnSeconds);
+    r.turnSeconds = Number.isFinite(ts) ? Math.min(300, Math.max(0, Math.round(ts))) : r.turnSeconds;
+    if (typeof settings.voice === 'boolean') r.voice = settings.voice;
     this.touch(r);
     return { ok: true };
   }
@@ -144,6 +156,7 @@ export class RoomManager {
     if (r.players.length > g.maxPlayers) return fail(`${g.name} allows at most ${g.maxPlayers} players.`);
     r.state = g.init(r.players.map((p) => ({ id: p.id, name: p.name })), r.options);
     r.phase = g.isOver(r.state) ? 'over' : 'playing';
+    r.clockFor = null;
     this.touch(r);
     return { ok: true };
   }
@@ -167,6 +180,7 @@ export class RoomManager {
     if (r.phase === 'playing') return fail('Game in progress.');
     r.phase = 'lobby';
     r.state = null;
+    r.clockFor = null;
     this.touch(r);
     return { ok: true };
   }
@@ -180,7 +194,61 @@ export class RoomManager {
       connected: p.connected,
       isHost: p.id === r.hostId,
     }));
-    return { code: r.code, players, hostId: r.hostId, phase: r.phase, gameId: r.gameId, options: r.options };
+    this.syncClock(r);
+    return {
+      code: r.code,
+      players,
+      hostId: r.hostId,
+      phase: r.phase,
+      gameId: r.gameId,
+      options: r.options,
+      turnSeconds: r.turnSeconds,
+      turnMsLeft: r.clockFor ? Math.max(0, r.deadline - this.now()) : null,
+      voice: r.voice,
+    };
+  }
+
+  /** Start or reset the turn clock whenever the player on turn changes. */
+  private syncClock(r: Room): void {
+    const g = r.gameId ? games[r.gameId] : undefined;
+    const cur = r.phase === 'playing' && r.turnSeconds > 0 && g?.turnOf ? g.turnOf(r.state) : null;
+    if (!cur) {
+      r.clockFor = null;
+    } else if (cur !== r.clockFor) {
+      r.clockFor = cur;
+      r.deadline = this.now() + r.turnSeconds * 1000;
+    }
+  }
+
+  /** Make a move for any player who ran out the clock. Returns the rooms that changed. */
+  tick(): string[] {
+    const changed: string[] = [];
+    for (const r of this.rooms.values()) {
+      this.syncClock(r);
+      if (!r.clockFor || this.now() < r.deadline) continue;
+      const g = games[r.gameId!]!;
+      const move = g.autoMove?.(r.state, r.clockFor);
+      const res = move ? g.reduce(r.state, move, r.clockFor) : null;
+      if (res && !('error' in res)) {
+        r.state = res.state;
+        if (g.isOver(r.state)) r.phase = 'over';
+      }
+      r.clockFor = null; // a fresh clock starts for whoever is up next (or the same player again)
+      this.syncClock(r);
+      changed.push(r.code);
+    }
+    return changed;
+  }
+
+  /** What the shared table screen sees: the view of someone who is not in the game. */
+  tableView(code: string): unknown {
+    const r = this.rooms.get(code);
+    if (!r || !r.gameId || r.state === null) return null;
+    return games[r.gameId]!.view(r.state, '');
+  }
+
+  exists(code: string): boolean {
+    return this.rooms.has(code);
   }
 
   /** Each player's own view of the running game, keyed by player id. */

@@ -269,4 +269,12 @@ export const bomb: GameModule<BombState, BombAction, BombView> = {
   reduce,
   view,
   isOver: (s) => s.over,
+  turnOf: (s) => (s.over ? null : s.players[s.turn]!.id),
+  autoMove: (s, id) => {
+    if (s.table) return { type: 'pass' };
+    const me = s.players.find((p) => p.id === id);
+    if (!me || me.hand.length === 0) return null;
+    // Leading: play the lowest single (the 3 of clubs if the game has not started).
+    return { type: 'play', cardIds: [s.started ? me.hand[0]!.id : '3C'] };
+  },
 };
