@@ -73,7 +73,11 @@ export function RoomProvider({ children }: { children: ReactNode }) {
       }
     });
     socket.on('disconnect', () => setConnected(false));
-    socket.on('room', setRoom);
+    // The previous game's view must not outlive it: clear it in the lobby, and drop views that belong to another game.
+    socket.on('room', (r: RoomState) => {
+      setRoom(r);
+      if (r.phase === 'lobby') setView(null);
+    });
     socket.on('game-view', setView);
     socket.on('games', setGames);
     return () => {

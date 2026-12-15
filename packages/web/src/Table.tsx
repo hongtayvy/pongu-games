@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { io } from 'socket.io-client';
 import type { RoomState } from '@pongu/shared';
 import { boards } from './games';
+import { ErrorBoundary } from './ErrorBoundary';
 
 const SERVER_URL = import.meta.env.VITE_SERVER_URL ?? `http://${window.location.hostname}:4000`;
 
@@ -16,7 +17,10 @@ export function Table({ code }: { code: string }) {
     const watch = () =>
       socket.emit('watch-room', { code }, (res: { ok: boolean; error?: string }) => setError(res?.ok ? null : res?.error ?? 'Could not watch that room.'));
     socket.on('connect', watch);
-    socket.on('room', setRoom);
+    socket.on('room', (r: RoomState) => {
+      setRoom(r);
+      if (r.phase === 'lobby') setView(null);
+    });
     socket.on('game-view', setView);
     return () => {
       socket.disconnect();
@@ -45,7 +49,11 @@ export function Table({ code }: { code: string }) {
           <p className="muted">Waiting for the host to start…</p>
         </section>
       )}
-      {room && room.phase !== 'lobby' && Board && view && <Board view={view} send={() => {}} />}
+      {room && room.phase !== 'lobby' && Board && view && (
+        <ErrorBoundary resetKey={JSON.stringify(view).length + ':' + room.gameId}>
+          <Board view={view} send={() => {}} />
+        </ErrorBoundary>
+      )}
     </main>
   );
 }

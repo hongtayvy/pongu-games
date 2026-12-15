@@ -4,6 +4,7 @@ import { Lobby } from './Lobby';
 import { boards } from './games';
 import { Voice } from './Voice';
 import { TurnClock } from './TurnClock';
+import { ErrorBoundary } from './ErrorBoundary';
 
 // Phase 5: these two stay separate sites; the hub only links to them.
 const SUPER_FLAWED_URL = import.meta.env.VITE_SUPER_FLAWED_URL ?? 'https://superflawed.com';
@@ -71,7 +72,13 @@ function Game() {
         </button>
       </header>
       <TurnClock />
-      {Board && view ? <Board view={view} send={send} /> : <p className="muted">Waiting for the game…</p>}
+      {Board && view ? (
+        <ErrorBoundary resetKey={JSON.stringify(view).length + ':' + room.gameId}>
+          <Board view={view} send={send} />
+        </ErrorBoundary>
+      ) : (
+        <p className="muted">Waiting for the game…</p>
+      )}
       {room.phase === 'over' && (
         <div className="stack">
           {isHost ? (
